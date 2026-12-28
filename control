@@ -1,0 +1,9 @@
+Package: com.fuckos.deviceprofile
+Name: FuckOSDeviceProfile
+Version: 3.0.0
+Architecture: iphoneos-arm64
+Description: Unified device identity spoof for sideloaded Instagram (RyukGram-style + AutoFlow profile bridge)
+Maintainer: dev
+Author: dev
+Section: Tweaks
+Depends: firmware (>= 15.0)
