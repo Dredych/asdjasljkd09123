@@ -301,8 +301,8 @@ static NSUInteger hk_processorCount(id self, SEL _cmd) {
 
 static IMP orig_attributesOfFileSystem = NULL;
 static NSDictionary *hk_attributesOfFileSystem(id self, SEL _cmd, NSString *path, NSError **error) {
-    NSDictionary *orig = ((NSDictionary *(*)(id, SEL, id, id))orig_attributesOfFileSystem)(
-        self, _cmd, path, error);
+    NSDictionary *orig = ((NSDictionary *(*)(id, SEL, id, void *))orig_attributesOfFileSystem)(
+        self, _cmd, path, (void *)error);
     if (active() && [orig isKindOfClass:[NSDictionary class]]) {
         NSNumber *total = passportNumber(@"disk_total");
         NSNumber *free = passportNumber(@"disk_free");
@@ -325,6 +325,13 @@ static NSInteger hk_att_authorizationStatus(id self, SEL _cmd) {
 // ---------------------------------------------------------------------------
 // sysctlbyname / sysctl hooks — spoof hw.* and kern.boottime from passport.
 // ---------------------------------------------------------------------------
+// Forward: the trampoline-handle tables are defined below with the C hooks.
+static void *gSysctlbynameFn;
+static void *gSysctlFn;
+static void *gUnameFn;
+static void *gGethostuuidFn;
+static void *gStatfsFn;
+
 static int orig_sysctlbyname(const char *name, void *oldp, size_t *oldlenp,
                              void *newp, size_t newlen) {
     void *fn = gSysctlbynameFn;
@@ -352,11 +359,6 @@ static int gSysctlSlot = -1;
 static int gUnameSlot = -1;
 static int gGethostuuidSlot = -1;
 static int gStatfsSlot = -1;
-static void *gSysctlbynameFn = NULL;
-static void *gSysctlFn = NULL;
-static void *gUnameFn = NULL;
-static void *gGethostuuidFn = NULL;
-static void *gStatfsFn = NULL;
 
 static int origSysctlbyname(const char *name, void *oldp, size_t *oldlenp,
                             void *newp, size_t newlen) {
@@ -943,16 +945,6 @@ static NSString *hk_deviceName(id self, SEL _cmd) {
 static IMP orig_setDeviceName = NULL;
 static void hk_setDeviceName(id self, SEL _cmd, NSString *name) {
     ((void(*)(id, SEL, id))orig_setDeviceName)(self, _cmd, active() ? @"iPhone" : name);
-}
-
-static IMP orig_deviceModel = NULL;
-static NSString *hk_deviceModel(id self, SEL _cmd) {
-    if (active()) {
-        // Real hardware model is not sensitive for IG; keep the truth but
-        // report a stable, plausible name. (No fabricated SoC data.)
-        return ((NSString *(*)(id, SEL))orig_deviceModel)(self, _cmd);
-    }
-    return ((NSString *(*)(id, SEL))orig_deviceModel)(self, _cmd);
 }
 
 static IMP orig_systemName = NULL;
