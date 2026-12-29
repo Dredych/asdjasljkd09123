@@ -13,35 +13,27 @@ on:
 
 jobs:
   build:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - os: macos-14
-          - os: macos-13
-    runs-on: ${{ matrix.os }}
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
+
       - name: Install build tools
         run: brew install make ldid
+
       - name: Install Theos
         run: git clone --recursive https://github.com/theos/theos.git "$GITHUB_WORKSPACE/theos"
+
       - name: Build
         env:
           THEOS: ${{ github.workspace }}/theos
           PROFILE_COMMAND_SECRET: ${{ secrets.PROFILE_COMMAND_SECRET }}
         run: chmod +x ./build.sh && ./build.sh
+
       - name: Upload dylib
         uses: actions/upload-artifact@v4
         with:
           name: spoof-dylib
           path: artifact/spoof.dylib
-          if-no-files-found: error
-      - name: Upload UI dylib
-        uses: actions/upload-artifact@v4
-        with:
-          name: spoof-ui-dylib
-          path: artifact/spoof_ui.dylib
           if-no-files-found: error
 
       - name: Upload UI dylib
