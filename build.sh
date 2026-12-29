@@ -19,7 +19,7 @@ find_dylib() {
       echo "${candidate}"
       return 0
     fi
-  done < <(find "${PWD}/.theos/obj" -type f -name "${name}" ! -path '*.dSYM/*')
+  done < <(find "${PWD}" -type f -name "${name}" ! -path '*.dSYM/*' 2>/dev/null)
   return 1
 }
 
